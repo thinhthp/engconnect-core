@@ -26,6 +26,15 @@ namespace EngConnect.Repositories.Repositories.Payments
                 .FirstOrDefaultAsync(p => p.TransactionCode == transactionCode);
         }
 
+        public async Task<Payment?> GetByTransactionCodeForUpdateAsync(string transactionCode, CancellationToken cancellationToken = default)
+        {
+            // Need transaction
+            return await _dbSet
+                .FromSqlInterpolated($"SELECT * FROM payment WHERE transaction_code = {transactionCode} FOR UPDATE")
+                .AsTracking()
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
         public async Task<(IReadOnlyList<Payment> Items, int TotalCount)> GetForAdminAsync(
             PaymentQueryParameters parameters,
             CancellationToken cancellationToken = default)

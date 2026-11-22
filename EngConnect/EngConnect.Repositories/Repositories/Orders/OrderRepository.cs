@@ -24,6 +24,7 @@ namespace EngConnect.Repositories.Repositories.Orders
             // for payment webhook
             return await _dbSet
                 .AsSplitQuery()
+                .Include(o => o.Learner)
                 .Include(o => o.Orderitems).ThenInclude(oi => oi.Course)
                 .Include(o => o.Payments)
                 .FirstOrDefaultAsync(o => o.OrderId == orderId);

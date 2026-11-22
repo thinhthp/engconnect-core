@@ -8,6 +8,7 @@ namespace EngConnect.Repositories.Repositories.Payments
     {
         Task<Payment?> GetByIdAsync(int paymentId);
         Task<Payment?> GetByTransactionCodeAsync(string transactionCode);
+        Task<Payment?> GetByTransactionCodeForUpdateAsync(string transactionCode, CancellationToken cancellationToken = default);
         Task<(IReadOnlyList<Payment> Items, int TotalCount)> GetForAdminAsync(PaymentQueryParameters parameters, CancellationToken cancellationToken = default);
     }
 }

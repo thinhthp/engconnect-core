@@ -324,6 +324,10 @@ namespace EngConnect.Repositories.Data
                 entity.Property(e => e.TransactionCode)
                     .HasMaxLength(100)
                     .HasColumnName("transaction_code");
+                entity.HasIndex(e => e.TransactionCode)
+                    .IsUnique()
+                    .HasFilter("transaction_code IS NOT NULL")
+                    .HasDatabaseName("ux_payment_transaction_code");
                 entity.Property(e => e.TransactionDate)
                     .HasDefaultValueSql("CURRENT_TIMESTAMP")
                     .HasColumnType("timestamptz")

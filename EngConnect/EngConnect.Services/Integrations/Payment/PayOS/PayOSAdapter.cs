@@ -2,13 +2,13 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Net.payOS;
 using Net.payOS.Types;
-using Newtonsoft.Json;
-using System.Security.Cryptography;
 
 namespace EngConnect.Services.Integrations.Payment.PayOS
 {
     public sealed class PayOSAdapter : IPaymentGateway
     {
+        private const string HostedCheckoutBaseUrl = "https://pay.payos.vn/web";
+
         private readonly Net.payOS.PayOS _sdk;
         private readonly PayOSOptions _options;
         private readonly ILogger<PayOSAdapter> _logger;
@@ -39,6 +39,7 @@ namespace EngConnect.Services.Integrations.Payment.PayOS
             if (string.IsNullOrWhiteSpace(returnUrl) || string.IsNullOrWhiteSpace(cancelUrl))
                 throw new PaymentGatewayException(Name, "PayOS returnUrl and cancelUrl must be configured.");
 
+            // idempotency
             var orderCode = CreateOrderCode(request.ReferenceId);
             var items = request.Items
                 .Select(i => new ItemData(i.Name, i.Quantity, ToPayOSAmount(i.UnitAmount)))
@@ -82,6 +83,10 @@ namespace EngConnect.Services.Integrations.Payment.PayOS
             }
             catch (Exception ex)
             {
+                var recovered = await TryRecoverExistingLinkAsync(orderCode, request.ReferenceId, ex, cancellationToken);
+                if (recovered is not null)
+                    return recovered;
+
                 _logger.LogError(
                     ex,
                     "PayOS createPaymentLink failed. ReferenceId={ReferenceId} Amount={Amount}",
@@ -103,7 +108,7 @@ namespace EngConnect.Services.Integrations.Payment.PayOS
             WebhookType? body;
             try
             {
-                body = JsonConvert.DeserializeObject<WebhookType>(payload);
+                body = Newtonsoft.Json.JsonConvert.DeserializeObject<WebhookType>(payload);
             }
             catch (Exception ex)
             {
@@ -135,7 +140,9 @@ namespace EngConnect.Services.Integrations.Payment.PayOS
                     Status: status,
                     GatewayCode: verified.code,
                     Description: verified.desc,
-                    Amount: verified.amount
+                    Amount: verified.amount,
+                    GatewayReference: verified.reference,
+                    PaymentLinkId: verified.paymentLinkId
                 ));
             }
             catch (OperationCanceledException)
@@ -149,6 +156,48 @@ namespace EngConnect.Services.Integrations.Payment.PayOS
             }
         }
 
+        private async Task<PaymentLinkResult?> TryRecoverExistingLinkAsync(
+            long orderCode,
+            long referenceId,
+            Exception createException,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var info = await _sdk.getPaymentLinkInformation(orderCode);
+                if (info is null || string.IsNullOrWhiteSpace(info.id))
+                    return null;
+
+                var status = info.status?.ToUpperInvariant();
+                if (status is "CANCELLED" or "CANCELED" or "EXPIRED")
+                    return null;
+
+                var checkoutUrl = $"{HostedCheckoutBaseUrl}/{info.id}";
+                _logger.LogInformation(
+                    createException,
+                    "Reused existing PayOS payment link after create failed. ReferenceId={ReferenceId} OrderCode={OrderCode} Status={Status}",
+                    referenceId,
+                    orderCode,
+                    info.status);
+
+                return new PaymentLinkResult(checkoutUrl, orderCode.ToString());
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception recoverEx)
+            {
+                _logger.LogWarning(
+                    recoverEx,
+                    "Could not recover existing PayOS payment link. ReferenceId={ReferenceId} OrderCode={OrderCode}",
+                    referenceId,
+                    orderCode);
+                return null;
+            }
+        }
+
         private static int ToPayOSAmount(long amount)
         {
             if (amount <= 0 || amount > int.MaxValue)
@@ -157,11 +206,12 @@ namespace EngConnect.Services.Integrations.Payment.PayOS
             return (int)amount;
         }
 
-        private static int CreateOrderCode(long referenceId)
+        private static long CreateOrderCode(long referenceId)
         {
-            var suffix = (int)(Math.Abs(referenceId) % 1000);
-            var prefix = RandomNumberGenerator.GetInt32(100000, 999999);
-            return prefix * 1000 + suffix;
+            if (referenceId <= 0)
+                throw new PaymentGatewayException(PaymentGateways.PayOS, "PayOS orderCode must be a positive PaymentId.");
+
+            return referenceId;
         }
 
         private static string TruncateDescription(string description)

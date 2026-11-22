@@ -12,6 +12,7 @@ namespace EngConnect.Repositories.Repositories.Courses
     public interface ICourseRepository : IGenericRepository<Course>
     {
         Task<Course?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<Course>> GetByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken cancellationToken = default);
         Task<(IReadOnlyList<Course> Items, int TotalCount)> QueryAsync(CourseQueryParameters parameters, CancellationToken cancellationToken = default);
     }
 }

@@ -34,6 +34,8 @@ namespace EngConnect.Services.Integrations.Payment
         string Status,
         string? GatewayCode = null,
         string? Description = null,
-        long? Amount = null
+        long? Amount = null,
+        string? GatewayReference = null,
+        string? PaymentLinkId = null
     );
 }
