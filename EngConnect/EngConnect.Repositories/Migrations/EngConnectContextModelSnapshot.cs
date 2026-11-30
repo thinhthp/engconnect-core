@@ -1141,6 +1141,9 @@ namespace EngConnect.Repositories.Migrations
                     b.HasIndex("Status", "AvailableAt")
                         .HasDatabaseName("ix_outbox_message_status_available_at");
 
+                    b.HasIndex("Status", "LockedUntil")
+                        .HasDatabaseName("ix_outbox_message_status_locked_until");
+
                     b.ToTable("outbox_message", (string)null);
                 });
 
@@ -1212,6 +1215,11 @@ namespace EngConnect.Repositories.Migrations
                         .HasName("payment_pkey");
 
                     b.HasIndex("OrderId");
+
+                    b.HasIndex("TransactionCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_payment_transaction_code")
+                        .HasFilter("transaction_code IS NOT NULL");
 
                     b.ToTable("payment", (string)null);
                 });

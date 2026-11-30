@@ -32,6 +32,14 @@ public class EnrollmentRepository : GenericRepository<Enrollment>, IEnrolmentRep
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 
+    public async Task<Enrollment?> GetByLearnerAndCourseAsync(string learnerId, int courseId, CancellationToken cancellationToken = default)
+    {
+        return await _dbSet
+            .Where(x => x.LearnerId == learnerId && x.CourseId == courseId)
+            .OrderByDescending(x => x.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public void Update(Enrollment enrollment, CancellationToken cancellationToken = default)
     {
         base.Update(enrollment);

@@ -19,6 +19,16 @@ namespace EngConnect.Repositories.Repositories.Courses
                 .FirstOrDefaultAsync(c => c.CourseId == id, cancellationToken);
         }
 
+        public async Task<IReadOnlyList<Course>> GetByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken cancellationToken = default)
+        {
+            if (ids == null || ids.Count == 0)
+                return Array.Empty<Course>();
+
+            return await _dbSet
+                .Where(c => ids.Contains(c.CourseId))
+                .ToListAsync(cancellationToken);
+        }
+
         public async Task<(IReadOnlyList<Course> Items, int TotalCount)> QueryAsync(
             CourseQueryParameters parameters,
             CancellationToken cancellationToken = default)
