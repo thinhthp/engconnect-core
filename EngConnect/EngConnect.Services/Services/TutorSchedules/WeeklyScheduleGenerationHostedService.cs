@@ -13,13 +13,16 @@ namespace EngConnect.Services.Services.TutorSchedules
     {
         private readonly ILogger<WeeklyScheduleGenerationHostedService> _logger;
         private readonly IServiceScopeFactory _scopeFactory;
+        private readonly Func<TimeSpan, CancellationToken, Task> _delayAsync;
 
         public WeeklyScheduleGenerationHostedService(
             ILogger<WeeklyScheduleGenerationHostedService> logger,
-            IServiceScopeFactory scopeFactory)
+            IServiceScopeFactory scopeFactory,
+            Func<TimeSpan, CancellationToken, Task>? delayAsync = null)
         {
             _logger = logger;
             _scopeFactory = scopeFactory;
+            _delayAsync = delayAsync ?? Task.Delay;
         }
 
         //protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -86,7 +89,7 @@ namespace EngConnect.Services.Services.TutorSchedules
 
                 try
                 {
-                    await Task.Delay(delay, stoppingToken);
+                    await _delayAsync(delay, stoppingToken);
                 }
                 catch (TaskCanceledException)
                 {
@@ -108,7 +111,7 @@ namespace EngConnect.Services.Services.TutorSchedules
             }
         }
 
-        private static DateTime NextSundayAtUtc2359(DateTime fromUtc)
+        public static DateTime NextSundayAtUtc2359(DateTime fromUtc)
         {
             int daysUntilSunday = ((int)DayOfWeek.Sunday - (int)fromUtc.DayOfWeek + 7) % 7;
             var candidate = fromUtc.Date.AddDays(daysUntilSunday).AddHours(23).AddMinutes(59);

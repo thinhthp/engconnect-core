@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36414.22 d17.14
+VisualStudioVersion = 17.14.36414.22
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EngConnect.Api", "EngConnect.Api\EngConnect.Api.csproj", "{9DC6D282-B5F4-403E-997D-DD32E987AA60}"
 EndProject
@@ -10,6 +10,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EngConnect.Repositories", "EngConnect.Repositories\EngConnect.Repositories.csproj", "{48100E77-10AB-488B-8637-05D98F316EB3}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EngConnect.Entities", "EngConnect.Entities\EngConnect.Entities.csproj", "{383CAA0E-254D-4690-BEB5-68D383ECF63A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EngConnect.Services.Tests", "EngConnect.Services.Tests\EngConnect.Services.Tests.csproj", "{70EEF830-41D1-4573-A57B-0A41C86C168C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,6 +35,10 @@ Global
 		{383CAA0E-254D-4690-BEB5-68D383ECF63A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{383CAA0E-254D-4690-BEB5-68D383ECF63A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{383CAA0E-254D-4690-BEB5-68D383ECF63A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{70EEF830-41D1-4573-A57B-0A41C86C168C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70EEF830-41D1-4573-A57B-0A41C86C168C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70EEF830-41D1-4573-A57B-0A41C86C168C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70EEF830-41D1-4573-A57B-0A41C86C168C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
